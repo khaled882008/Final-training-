@@ -85,6 +85,8 @@ dialog::backdrop{background:#0008}
 "use strict";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const KEY="finalProgram.v1",BASE={w:78,h:183},DN=["السبت","الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"],LV=["","سهل","متوسط","صعب"];
+const START="2026-12-26";
+function autoDay(){const s=new Date(START+"T00:00:00"),n=new Date();n.setHours(0,0,0,0);const d=Math.floor((n-s)/86400000)+1;return Math.min(30,Math.max(1,d))}
 const EX=[
 ["wr","إحماء المعصمين والمفاصل",1,"مفاصل","دوّر المعصمين والكتفين والوركين 10 مرات لكل اتجاه.","s",60,0],
 ["pu","ضغط عادي (Push-ups)",1,"صدر وترايسبس","جسم مستقيم واليدان أسفل الكتفين، انزل حتى يقترب صدرك من الأرض.","r",10,2],
@@ -145,7 +147,7 @@ const fmt=t=>(t.s>1?t.s+" × ":"")+t.v+({r:t.s>1?"":" تكرار",s:" ث",m:" د
 let S,mem=null;
 function load(){let r=null;try{r=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  S=Object.assign({theme:null,day:1,ck:{},hab:{},m:{},rem:{on:false,time:"18:00",last:""},metric:"w",encF:0},r&&typeof r=="object"?r:{});
- S.day=Math.min(30,Math.max(1,+S.day||1))}
+ S.day=autoDay()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const H=d=>S.hab[d]||(S.hab[d]={w:0,sl:0,h:[0,0,0]});
 const pctOf=d=>{const it=plan(d).items;return it.filter(t=>S.ck[d+":"+t.e.id]).length/it.length};
@@ -162,7 +164,9 @@ function rToday(){
  let g="",list="";
  p.items.forEach(t=>{if(t.g!=g){g=t.g;list+=`<h3>${g} :-)</h3>`}const k=d+":"+t.e.id;list+=`<div class="ex2"><div class="rw"><label class="ex" style="border:0"><input type="checkbox" data-k="${k}"${S.ck[k]?" checked":""}><span><b>${t.e.n}</b><small>${lvb(t.e)} - ${t.e.m}</small></span><em>${fmt(t)}</em></label><button class="inf" data-a="inf" data-v="${t.e.id}" aria-label="فائدة ${t.e.n}">i</button></div><details class="mini"><summary>طريقة الأداء</summary>${demo(t.e)}</details></div>`});
  const hb=["بروتين في كل وجبة","بدون مشروبات سكرية","وقفة معتدلة وأنا جالس","(3 مرات على الأقل)"];
+ const before=new Date()<new Date(START+"T00:00:00");
  $("#t-today").innerHTML=`<div class="chs" id="chs">${chips}</div>
+ ${before?`<div class="cd"><b>البرنامج يبدأ يوم السبت الجاي 26 ديسمبر 2026.</b><small>ده هيبقى اليوم 1، وبعدها الأيام هتقلب لوحدها كل يوم. دي معاينة لليوم الأول.</small></div>`:""}
  <div class="cd hero"><svg viewBox="0 0 80 80" width="92" height="92" role="img" aria-label="${pc}%"><circle class="rb" cx="40" cy="40" r="34"/><circle class="rf" cx="40" cy="40" r="34" stroke-dasharray="${(pc*2.136).toFixed(1)} 214" transform="rotate(-90 40 40)"/><text x="40" y="46" text-anchor="middle">${pc}%</text></svg>
  <div><div class="big">اليوم ${d} من 30</div><div>${DN[(d-1)%7]} - ${rest?"راحة نشطة":"تمرين"} - الأسبوع ${p.w}</div><small>المدة التقريبية ${rest?"30":"40"} دقيقة. السلسلة الحالية: ${streak()} 🔥</small></div></div>
  ${d==30?`<div class="cd"><b>يوم القياس النهائي.</b> سجّل وزنك وخصرك وطولك في تبويب التقدم لترى نتيجة 30 يوماً.</div>`:""}
